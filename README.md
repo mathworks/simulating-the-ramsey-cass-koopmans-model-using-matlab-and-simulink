@@ -1,7 +1,7 @@
 # Simulating the Ramsey-Cass-Koopmans Model Using MATLAB and Simulink
 
 [![View Simulating the Ramsey-Cass-Koopmans Model Using MATLAB and Simulink on File Exchange](readme/matlab-file-exchange.svg)](https://www.mathworks.com/matlabcentral/fileexchange/59422-simulating-the-ramsey-cass-koopmans-model)
-[![Open in MATLAB Online](readme/open-in-matlab-online.svg)](https://matlab.mathworks.com/open/github/v1?repo=mathworks/simulating-the-ramsey-cass-koopmans-model-using-matlab-and-simulink&project=RCK.prj&file=createRCKModel.mlx)
+[![Open in MATLAB Online](readme/open-in-matlab-online.svg)](https://matlab.mathworks.com/open/github/v1?repo=mathworks/simulating-the-ramsey-cass-koopmans-model-using-matlab-and-simulink&project=RCK.prj&file=tbx/rck/createRCKModel.mlx)
 
 Many economic and financial models, such as those for resource allocation or optimal growth, involve systems of differential equations with no explicit analytical solution. Solving these systems numerically and visualizing results are important tasks for economists and other financial analysts.
 
