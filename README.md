@@ -10,21 +10,22 @@ Using the fundamental Ramsey-Cass-Koopmans (RCK) model as an example, this code,
 ![](readme/PhasePlane.png)
 
 ## Installation and Getting Started
-The examples are provided in a MATLAB project.
-1. Double-click on the project archive (`RCK.mlproj`) to extract it using MATLAB.
-2. With MATLAB open, navigate to the newly-created project folder and double-click on the project file (`RCK.prj`) to open the project.
-3. The example files are the live scripts within the project.
-   - `createRCKModel.mlx`: This example shows how to define and solve the Ramsey-Cass-Koopmans model using MATLAB.
-   - `createRCKModelTimeElim.mlx`: This example shows how to define and solve the Ramsey-Cass-Koopmans model using MATLAB and the time elimination method to solve the system of ODEs.
-   - `defineRCMParams.mlx`: This example contains the parameter definitions used in the Ramsey-Cass-Koopmans model. The parameters are stored in a structure for later reuse.
-   - `parallelRCKMATLAB.mlx`: This example shows how to simulate the MATLAB version of the Ramsey-Cass-Koopmans model using parallel computing constructs to speed up the simulation process.
-   - `parallelRCKSimulink.mlx`: This example shows how to simulate the Simulink version of the Ramsey-Cass-Koopmans model using parallel computing constructs to speed up the simulation process.
-   - `plotPhasePortrait.mlx`: This example shows how to visualize the 2D phase plane corresponding to the system of ODEs defined by the Ramsey-Cass-Koopmans model.
-   - `plotRCKSimulink.mlx`: This example shows how to simulate the Simulink version of the Ramsey-Cass-Koopmans model.
+The examples are provided as a [MATLAB toolbox](https://www.mathworks.com/help/matlab/matlab_prog/create-and-share-custom-matlab-toolboxes.html).
+1. Download the toolbox installer (the `RCK.mltbx` file) from the `Releases` section on GitHub.
+2. Double-click on the `RCK.mltbx` file to install the toolbox.
+3. Open the main script: `>> edit createRCKModel`
+4. The example files are the live scripts within the project.
+   - `createRCKModel`: This example shows how to define and solve the Ramsey-Cass-Koopmans model using MATLAB.
+   - `createRCKModelTimeElim`: This example shows how to define and solve the Ramsey-Cass-Koopmans model using MATLAB and the time elimination method to solve the system of ODEs.
+   - `defineRCMParams`: This example contains the parameter definitions used in the Ramsey-Cass-Koopmans model. The parameters are stored in a structure for later reuse.
+   - `parallelRCKMATLAB`: This example shows how to simulate the MATLAB version of the Ramsey-Cass-Koopmans model using parallel computing constructs to speed up the simulation process.
+   - `parallelRCKSimulink`: This example shows how to simulate the Simulink version of the Ramsey-Cass-Koopmans model using parallel computing constructs to speed up the simulation process.
+   - `plotPhasePortrait`: This example shows how to visualize the 2D phase plane corresponding to the system of ODEs defined by the Ramsey-Cass-Koopmans model.
+   - `plotRCKSimulink`: This example shows how to simulate the Simulink version of the Ramsey-Cass-Koopmans model.
 
 ### [MathWorks&reg;](https://www.mathworks.com) Product Requirements
 
-This example was updated using MATLAB release R2022b.
+This example requires MATLAB R2025a or a later release.
 - [MATLAB&reg;](https://www.mathworks.com/products/matlab.html)
 - [Simulink&reg;](https://www.mathworks.com/products/simulink.html)
 - [Parallel Computing Toolbox&trade;](https://www.mathworks.com/products/parallel-computing.html)
@@ -32,7 +33,7 @@ This example was updated using MATLAB release R2022b.
 ## License
 The licenses for this entry are available in the [license.txt](license.txt) and [license_ds2nfu.txt](license_ds2nfu.txt) files in this GitHub repository.
 
-Copyright 2016-2023 The MathWorks, Inc.
+Copyright 2016-2026 The MathWorks, Inc.
 
 ## Community Support
 [MATLAB Central](https://www.mathworks.com/matlabcentral)
