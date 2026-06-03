@@ -1,5 +1,9 @@
 # Release notes
 
+## Version 1.0.9
+
+* Extracted release notes using MATLAB code
+
 ## Version 1.0.8
 
 * Updated README with badge
