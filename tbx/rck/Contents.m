@@ -1,5 +1,5 @@
 % Ramsey-Cass-Koopmans
-% Version 1.0.9 (R2026a) 28-May-2026
+% Version 1.1.0 (R2026a) 16-May-2026
 %
 % createRCKModel - Create the RCK model using MATLAB
 % createRCKModelTimeElim - Create the RCK model using time elimination
