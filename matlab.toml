@@ -11,8 +11,8 @@ Test = [
 
 [[package]]
 name = "Ramsey_Cass_Koopmans"
-version = "1.1.1"
-id = "7da337a2-f8ba-4789-a4f0-358b2c0734b1"
+version = "1.1.2"
+id = "d7300d4f-7e4f-4c85-bb14-221940e7399a"
 display-name = "Ramsey-Cass-Koopmans"
 description = "This example shows how to create and simulate the Ramsey-Cass-Koopmans economic model using two distinct approaches: one using MATLAB, and the other using Simulink. The toolbox contains the code and examples for the technical article 'Simulating the Ramsey-Cass-Koopmans Model Using MATLAB and Simulink'."
 summary = "Simulating the Ramsey-Cass-Koopmans Model Using MATLAB and Simulink"

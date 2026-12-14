@@ -1,5 +1,9 @@
 # Release notes
 
+## Version 1.1.2
+
+* Updated the toolbox package ID to `d7300d4f-7e4f-4c85-bb14-221940e7399a`
+
 ## Version 1.1.1
 
 * Migrated project and toolbox metadata to `matlab.toml`
