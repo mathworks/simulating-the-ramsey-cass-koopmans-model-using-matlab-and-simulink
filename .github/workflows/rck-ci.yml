@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        platform: [ubuntu-latest, windows-latest]
+        platform: [ubuntu-24.04, windows-latest]
         matlab-version: [R2025a, R2025b, R2026a, R2026b, latest-including-prerelease]
     runs-on: ${{ matrix.platform }}
     steps:
@@ -24,7 +24,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Start a display server on Linux
-        if: ${{ matrix.platform == 'ubuntu-latest' }}
+        if: ${{ matrix.platform == 'ubuntu-24.04' }}
         run: |
           sudo apt-get install -y xvfb
           Xvfb :99 &
@@ -44,6 +44,8 @@ jobs:
         uses: matlab-actions/run-command@v3
         with:
           command: |
+            % Hosted runners have no graphics acceleration hardware.
+            warning("off", "MATLAB:graphics:HardwareUnavailable")
             addpath(genpath("tbx"))
             suite = testsuite("tests", "IncludeSubfolders", true);
             assertSuccess(run(suite));
@@ -51,7 +53,7 @@ jobs:
   package-and-release-toolbox:
     needs: run-tests
     if: startsWith(github.ref, 'refs/tags/v')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
@@ -79,6 +81,8 @@ jobs:
         with:
           command: |
             openProject("matlab.toml")
+            % Hosted runners have no graphics acceleration hardware.
+            warning("off", "MATLAB:graphics:HardwareUnavailable")
             logLines = readlines("tbx/rck/Changelog.md");
             version = string(getenv("TOOLBOX_VERSION"));
             startIdx = find(strip(logLines) == "## Version " + version);
