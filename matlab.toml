@@ -1,7 +1,7 @@
 name = "Ramsey-Cass-Koopmans"
 
 [folders]
-path = [".", "tbx", "tbx/rck", "tests", "resources/build", "tests/rck"]
+path = [".", "tbx", "tbx/rck", "tests", "tests/rck"]
 test = ["tests", "tests/rck"]
 
 [project.labels.Classification]

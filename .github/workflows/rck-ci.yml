@@ -40,10 +40,13 @@ jobs:
             MATLAB_Test
           release: ${{ matrix.matlab-version }}
 
-      - name: Run all toolbox tests and generate reports
+      - name: Run the toolbox tests
         uses: matlab-actions/run-command@v3
         with:
-          command: run("resources/ci/runProjectTests.m")
+          command: |
+            addpath(genpath("tbx"))
+            suite = testsuite("tests", "IncludeSubfolders", true);
+            assertSuccess(run(suite));
 
   package-and-release-toolbox:
     needs: run-tests
@@ -76,6 +79,25 @@ jobs:
         with:
           command: |
             openProject("matlab.toml")
+            logLines = readlines("tbx/rck/Changelog.md");
+            version = string(getenv("TOOLBOX_VERSION"));
+            startIdx = find(strip(logLines) == "## Version " + version);
+            assert(isscalar(startIdx), "RCK:releaseNotes:InvalidSection", ...
+                "The release version must have exactly one changelog section.")
+            versionLines = find(startsWith(strip(logLines), "## Version "));
+            nextIdx = versionLines(find(versionLines > startIdx, 1));
+            endIdx = numel(logLines);
+            if ~isempty(nextIdx)
+                endIdx = nextIdx - 1;
+            end
+            body = strip(logLines(startIdx+1:endIdx));
+            assert(any(strlength(body) > 0), "RCK:releaseNotes:EmptySection", ...
+                "The release changelog section must contain notes.")
+            releaseNotes = strip(join(logLines(startIdx:endIdx), newline()));
+            if ~isfolder(".buildtool")
+                mkdir(".buildtool")
+            end
+            writelines(releaseNotes, ".buildtool/release-notes.md")
             buildtool package
 
       - name: Release toolbox
