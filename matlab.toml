@@ -1,4 +1,4 @@
-name = "Ramsey Kass Coopmans"
+name = "Ramsey-Cass-Koopmans"
 
 [folders]
 path = [".", "tbx", "tbx/rck", "tests", "resources/build", "tests/rck"]
@@ -6,7 +6,7 @@ test = ["tests", "tests/rck"]
 
 [project.labels.Classification]
 Test = [
-    "tests/*.m",
+    "tests/**/*.m",
 ]
 
 [[package]]

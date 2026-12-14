@@ -59,7 +59,7 @@ annotation("arrow", xFig, yFig, "LineWidth", 1.5)
 [xFig, yFig] = ds2nfu(x2, y2);
 annotation("arrow", xFig, yFig, "LineWidth", 1.5)
 
-end % addAnnotation
+end % addDoubleArrow
 
 %[appendix]{"version":"1.0"}
 %---

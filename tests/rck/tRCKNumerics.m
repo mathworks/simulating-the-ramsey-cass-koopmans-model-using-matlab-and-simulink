@@ -89,6 +89,21 @@ classdef tRCKNumerics < matlab.unittest.TestCase
 
         end % tJacobianMatchesFiniteDifference
 
+        function tJacobianIsFiniteAtZeroConsumption( testCase )
+
+            p = testCase.Params;
+            k = 25;
+            step = 1e-6;
+            numerical = (RCK_TimeElim( k, step, p ) - ...
+                RCK_TimeElim( k, -step, p )) / (2 * step);
+            jacobian = RCK_Jacobian( k, 0, p );
+            testCase.verifyTrue( isfinite( jacobian ), ...
+                "The nonsingular Jacobian must be finite at c = 0." )
+            testCase.verifyEqual( jacobian, numerical, ...
+                "AbsTol", 1e-9 )
+
+        end % tJacobianIsFiniteAtZeroConsumption
+
     end % methods ( Test )
 
 end % classdef

@@ -1,5 +1,5 @@
 %[text] %[text:anchor:T_DDA32C32] # **Simulate the Simulink-based Ramsey-Cass-Koopmans Model**
-%[text] This example shows how to simulate the Simulink version of the Ramsey-Cass-Koopmans model starting from the point $(k\_0, c\_0) = (5, 3)$, and create a visualization of the the solution trajectory.
+%[text] This example shows how to simulate the Simulink version of the Ramsey-Cass-Koopmans model starting from the point $(k\_0, c\_0) = (5, 3)$, and create a visualization of the solution trajectory.
 %[text] *Copyright 2016-2026 The MathWorks, Inc.*
 %[text:tableOfContents]{"heading":"**Table of Contents**"}
 %%

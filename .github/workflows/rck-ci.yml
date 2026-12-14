@@ -21,7 +21,7 @@ jobs:
     runs-on: ${{ matrix.platform }}
     steps:
       - name: Check out the repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Start a display server on Linux
         if: ${{ matrix.platform == 'ubuntu-latest' }}
@@ -33,21 +33,17 @@ jobs:
       - name: Set up MATLAB
         uses: matlab-actions/setup-matlab@v3
         with:
-          products: MATLAB Simulink Parallel_Computing_Toolbox MATLAB_Test
+          products: >-
+            MATLAB
+            Simulink
+            Parallel_Computing_Toolbox
+            MATLAB_Test
           release: ${{ matrix.matlab-version }}
 
       - name: Run all toolbox tests and generate reports
         uses: matlab-actions/run-command@v3
         with:
           command: run("resources/ci/runProjectTests.m")
-
-      - name: Upload test and coverage reports
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: test-reports-${{ matrix.platform }}-${{ matrix.matlab-version }}
-          path: .buildtool/*.xml
-          if-no-files-found: warn
 
   package-and-release-toolbox:
     needs: run-tests
@@ -57,7 +53,7 @@ jobs:
       contents: write
     steps:
       - name: Check out the repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Extract version from tag
         shell: bash
@@ -69,7 +65,11 @@ jobs:
         uses: matlab-actions/setup-matlab@v3
         with:
           release: R2026b
-          products: MATLAB Simulink Parallel_Computing_Toolbox MATLAB_Test
+          products: >-
+            MATLAB
+            Simulink
+            Parallel_Computing_Toolbox
+            MATLAB_Test
 
       - name: Package toolbox
         uses: matlab-actions/run-command@v3
@@ -77,14 +77,6 @@ jobs:
           command: |
             openProject("matlab.toml")
             buildtool package
-
-      - name: Upload test and coverage reports
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: release-test-reports
-          path: .buildtool/*.xml
-          if-no-files-found: warn
 
       - name: Release toolbox
         uses: softprops/action-gh-release@v3

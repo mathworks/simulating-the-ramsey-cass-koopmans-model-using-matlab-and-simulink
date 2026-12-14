@@ -5,6 +5,7 @@
 * Migrated project and toolbox metadata to `matlab.toml`
 * Adopted the MATLAB build tool `PackageTask` for toolbox packaging
 * Improved example diagnostics and added numerical tests
+* Corrected the Jacobian calculation at zero consumption
 * Enabled impacted tests and XML test and coverage reports
 * Expanded CI across MATLAB releases and Windows and Linux
 * Required passing tests and version checks before release packaging
