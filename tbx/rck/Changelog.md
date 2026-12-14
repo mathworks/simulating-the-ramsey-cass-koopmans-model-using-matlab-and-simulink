@@ -1,5 +1,16 @@
 # Release notes
 
+## Version 1.1.1
+
+* Migrated project and toolbox metadata to `matlab.toml`
+* Adopted the MATLAB build tool `PackageTask` for toolbox packaging
+* Improved example diagnostics and added numerical tests
+* Enabled impacted tests and XML test and coverage reports
+* Expanded CI across MATLAB releases and Windows and Linux
+* Required passing tests and version checks before release packaging
+* Updated toolbox installation and source-project instructions
+* Preserved installed-toolbox compatibility with MATLAB R2025a and later
+
 ## Version 1.1.0
 
 * Added support for `code font` in release notes

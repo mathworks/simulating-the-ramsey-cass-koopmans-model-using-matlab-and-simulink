@@ -1,144 +1,129 @@
 function plan = buildfile()
-%buildfile Build file for the Simulating the Ramsey-Cass-Koopmans Model
-%using MATLAB and Simulink toolbox.
+%buildfile Build the Ramsey-Cass-Koopmans toolbox.
 
 % Copyright 2016-2026 The MathWorks, Inc.
 
-% Create a plan from the local task functions.
 plan = buildplan( localfunctions() );
-
-% Package the toolbox by default.
 plan.DefaultTasks = "package";
+root = plan.RootFolder;
+code = fullfile( root, "tbx", "rck" );
+helpers = fullfile( root, "resources", "build" );
 
-% Write down the folders of interest.
-prj = plan.RootFolder;
-tbx = fullfile( prj, "tbx" );
-code = fullfile( tbx, tbxname() );
-tests = fullfile( prj, "tests" );
-
-% Add the standard clean task.
 plan("clean") = matlab.buildtool.tasks.CleanTask();
-
-% Add a custom check task.
-plan("check:code") = matlab.buildtool.tasks.CodeIssuesTask( prj, ...
-    "IncludeSubfolders", true, ...
-    "Configuration", "factory", ...    
-    "ErrorThreshold", 0, ...
-    "WarningThreshold", 0, ...
-    "InfoThreshold", 0 );
+plan("check:code") = matlab.buildtool.tasks.CodeIssuesTask( root, ...
+    "IncludeSubfolders", true, "Configuration", "factory", ...
+    "ErrorThreshold", 0, "WarningThreshold", 0, "InfoThreshold", 0 );
 plan("check:project") = matlab.buildtool.Task( ...
     "Description", "Run MATLAB project checks", ...
-    "Actions", @checkProject, ...
-    "Inputs", prj );
+    "Actions", @checkProject );
+plan("check:version") = matlab.buildtool.Task( ...
+    "Description", "Check package, Contents.m and changelog versions", ...
+    "Actions", @checkVersion );
 
-% Add a test task.
-plan("test") = matlab.buildtool.tasks.TestTask( tests, ...
-    "Strict", true, ...
-    "Description", "Assert that all project tests pass.", ...
-    "SourceFiles", code, ...
+plan("test") = matlab.buildtool.tasks.TestTask( ...
+    fullfile( root, "tests" ), ...
+    "Strict", true, "SourceFiles", [code, helpers], ...
+    "RunOnlyImpactedTests", true, ...
+    "TestResults", ".buildtool/test-results.xml", ...
+    "CodeCoverageResults", ".buildtool/coverage.xml", ...
     "Dependencies", "check" );
-
-% Add a task to export the Live Script as a PDF.
-plan("doc").Dependencies = "test";
-
-% Add the toolbox packaging task.
-plan("package").Inputs = tbx;
-plan("package").Outputs = "releases/*.mltbx";
-plan("package").Dependencies = "doc";
+plan("doc") = matlab.buildtool.Task( ...
+    "Description", "Export the main example as a PDF", ...
+    "Inputs", fullfile( code, "createRCKModel.m" ), ...
+    "Outputs", fullfile( code, "createRCKModel.pdf" ), ...
+    "Dependencies", "test", "Actions", @exportPDF );
+plan("releaseNotes") = matlab.buildtool.Task( ...
+    "Description", "Extract Markdown notes for the package version", ...
+    "Inputs", [fullfile( code, "Changelog.md" ), ...
+        fullfile( root, "matlab.toml" )], ...
+    "Outputs", fullfile( root, ".buildtool", "release-notes.md" ), ...
+    "Dependencies", "check:version", "Actions", @writeReleaseNotes );
+plan("package") = matlab.buildtool.tasks.PackageTask( ...
+    "Ramsey_Cass_Koopmans", "Dependencies", ["doc", "releaseNotes"] );
+plan("package").Actions = [@checkVersion, plan("package").Actions];
+plan("package").DisableIncremental = true;
+plan("package").DisableOutputCache = true;
 
 end % buildfile
 
-function name = tbxname()
-%tbxname Toolbox folder name
-
-name = "rck";
-
-end % tbxname
-
 function checkProject( ~ )
-% Identify and report any project issues.
 
 prj = currentProject();
-prj.updateDependencies();
-checkResults = table( prj.runChecks() );
-passed = checkResults.Passed;
-notPassed = ~passed;
-if any( notPassed )
-    disp( checkResults(notPassed, :) )
-    assert( all( passed ), "buildfile:checkProject:ProjectCheckFailed", ...
-        "At least one project check has failed. " + ...
-        "Resolve the failure(s) shown above to continue." )    
-else
-    fprintf( 1, "** All project checks passed.\n\n" )
-end % if
+updateDependencies( prj );
+results = table( runChecks( prj ) );
+if any( ~results.Passed )
+    disp( results(~results.Passed, :) )
+end
+assert( all( results.Passed ), ...
+    "buildfile:checkProject:ProjectCheckFailed", ...
+    "Project checks failed. Resolve the reported issues." )
 
 end % checkProject
 
-function docTask( context )
-% Generate a PDF version of the main example script.
+function checkVersion( context )
 
-% Define the task inputs and output.
 root = context.Plan.RootFolder;
-mainScript = "createRCKModel";
-mainFolder = fullfile( root, "tbx", tbxname() );
-docIn = fullfile( mainFolder, mainScript + ".m" );
-docOut = fullfile( mainFolder, mainScript + ".pdf" );
+versionString = packageVersion( root );
+contents = readlines( fullfile( root, "tbx", "rck", "Contents.m" ) );
+tokens = regexp( join( contents, newline() ), ...
+    '(?m)^% Version (\d+\.\d+\.\d+) ', 'tokens' );
+assert( isscalar( tokens ), ...
+    "buildfile:checkVersion:InvalidContentsVersion", ...
+    "Contents.m must contain exactly one semantic version." )
+assert( versionString == string( tokens{1}{1} ), ...
+    "buildfile:checkVersion:VersionPackageMismatch", ...
+    "The versions in matlab.toml and Contents.m do not match." )
+extractReleaseNotes( ...
+    fullfile( root, "tbx", "rck", "Changelog.md" ), versionString );
+ref = string( getenv( "GITHUB_REF" ) );
+if startsWith( ref, "refs/tags/v" )
+    assert( extractAfter( ref, "refs/tags/v" ) == versionString, ...
+        "buildfile:checkVersion:VersionTagMismatch", ...
+        "Release tag %s does not match package version %s.", ...
+        ref, versionString )
+end
 
-% Export to PDF.
-export( docIn, docOut, ...
-    "Format", "pdf", ...
-    "Run", true );
+end % checkVersion
 
-end % docTask
+function versionString = packageVersion( root )
 
-function packageTask( context )
-% Package the toolbox.
+text = fileread( fullfile( root, "matlab.toml" ) );
+tokens = regexp( text, ...
+    '(?m)^version\s*=\s*"(\d+\.\d+\.\d+)"\s*$', 'tokens' );
+assert( isscalar( tokens ), ...
+    "buildfile:packageVersion:InvalidPackageVersion", ...
+    "matlab.toml must declare exactly one semantic package version." )
+versionString = string( tokens{1}{1} );
 
-% Import and update the toolbox metadata.
-projectRoot = context.Plan.RootFolder;
-toolboxJSON = fullfile( projectRoot, tbxname() + ".json" );
-meta = jsondecode( fileread( toolboxJSON ) );
-meta.ToolboxFolder = fullfile( projectRoot, meta.ToolboxFolder );
-meta.ToolboxMatlabPath = fullfile( projectRoot, meta.ToolboxMatlabPath );
+end % packageVersion
 
-% Synchronize the toolbox version with the version in Contents.m.
-versionString = feval( @( s ) s(1).Version, ver( tbxname() ) ); %#ok<FVAL>
-meta.ToolboxVersion = versionString;
+function exportPDF( context )
 
-% Specify the location of the output toolbox.
-mltbx = fullfile( projectRoot, "releases", ...
-    meta.ToolboxName + " " + versionString + ".mltbx" );
-meta.OutputFile = mltbx;
+figures = findall( groot(), "Type", "figure" );
+cleanup = onCleanup( @() closeNewFigures( figures ) );
+export( context.Task.Inputs.Path, context.Task.Outputs.Path, ...
+    "Format", "pdf", "Run", true );
 
-if getenv( "GITHUB_ACTIONS" ) == "true"
-    % Check version and tag compatibility for release.
-    ref = string( getenv( "GITHUB_REF" ) );
-    gitTagNumber = extractAfter( ref, "refs/tags/v" );
-    assert( versionString == gitTagNumber, ...
-        "buildfile:packageTask:VersionTagMismatch", ...
-        "Toolbox version %s (from Contents.m) does not " + ...
-        "match the current Git tag number (%s).", ...
-        versionString, gitTagNumber )
-    % Define stable name for GitHub.
-    stableName = replace( meta.ToolboxName, "-", "_" ) + ".mltbx";
-    meta.OutputFile = fullfile( projectRoot, "releases", stableName );
-else
-    % Include the version number in the toolbox file name.
-    meta.OutputFile = fullfile( projectRoot, ...
-        "releases", meta.ToolboxName + " " + versionString + ".mltbx" );
-end % if
+end % exportPDF
 
-% Define the toolbox packaging options.
-folder = meta.ToolboxFolder;
-id = meta.Identifier;
-meta = rmfield( meta, ["Identifier", "ToolboxFolder"] );
-opts = matlab.addons.toolbox.ToolboxOptions( folder, id, meta );
+function closeNewFigures( originalFigures )
 
-% Package the toolbox and add the license.
-matlab.addons.toolbox.packageToolbox( opts )
-fprintf( 1, "[+] %s\n", opts.OutputFile );
-lic = fileread( "license.txt" );
-mlAddonSetLicense( char( opts.OutputFile ), ...
-    struct( "type", "BSD", "text", lic ) );
+figures = findall( groot(), "Type", "figure" );
+delete( setdiff( figures, originalFigures ) )
 
-end % packageTask
+end % closeNewFigures
+
+function writeReleaseNotes( context )
+
+root = context.Plan.RootFolder;
+notes = extractReleaseNotes( ...
+    fullfile( root, "tbx", "rck", "Changelog.md" ), ...
+    packageVersion( root ) );
+output = context.Task.Outputs.Path;
+folder = fileparts( output );
+if ~isfolder( folder )
+    mkdir( folder )
+end
+writelines( notes, output )
+
+end % writeReleaseNotes

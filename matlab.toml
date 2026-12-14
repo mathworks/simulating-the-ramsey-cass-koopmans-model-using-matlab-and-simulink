@@ -1,0 +1,30 @@
+name = "Ramsey Kass Coopmans"
+
+[folders]
+path = [".", "tbx", "tbx/rck", "tests", "resources/build", "tests/rck"]
+test = ["tests", "tests/rck"]
+
+[project.labels.Classification]
+Test = [
+    "tests/*.m",
+]
+
+[[package]]
+name = "Ramsey_Cass_Koopmans"
+version = "1.1.1"
+id = "7da337a2-f8ba-4789-a4f0-358b2c0734b1"
+display-name = "Ramsey-Cass-Koopmans"
+description = "This example shows how to create and simulate the Ramsey-Cass-Koopmans economic model using two distinct approaches: one using MATLAB, and the other using Simulink. The toolbox contains the code and examples for the technical article 'Simulating the Ramsey-Cass-Koopmans Model Using MATLAB and Simulink'."
+summary = "Simulating the Ramsey-Cass-Koopmans Model Using MATLAB and Simulink"
+preview-image-file = "./readme/PhasePlane.png"
+output-file-name = "Ramsey_Cass_Koopmans.mltbx"
+output-folder = "./releases"
+use-license-bsd = true
+release-compatibility = ">=25.1.*"
+supported-platforms = ["windows", "linux", "macos", "matlabonline"]
+product-dependencies = ["MATLAB", "Simulink", "Parallel Computing Toolbox"]
+package-root = "./tbx"
+provider.name = "Ken Deeley, Sonia Bridge"
+provider.email = "kdeeley@mathworks.com; sbridge@mathworks.com"
+provider.organization = "MathWorks"
+provider.url = "https://github.com/mathworks/simulating-the-ramsey-cass-koopmans-model-using-matlab-and-simulink"
